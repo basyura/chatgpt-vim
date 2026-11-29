@@ -90,6 +90,13 @@ button[aria-label='音声モードを開始する'] {
   box-shadow: none !important;
 }
 
+/* 会話領域の左上・左下の切り抜きで出る白線を消す */
+@media (min-width: 768px) {
+  main[data-app-shell-main-surface] {
+    --app-shell-main-surface-clip-start-radius: 0px !important;
+  }
+}
+
 strong,
 [data-d-default-strong] {
   color: #facf4e;
