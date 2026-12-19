@@ -15,6 +15,13 @@ a[data-testid='sidebar-item-tasks'] {
   display: none;
 }
 
+/* サイドバーの ## と見出しボタンを同じ高さに揃える */
+nav h2:has(> button) {
+  display: flex;
+  align-items: center;
+  column-gap: 0.25em;
+}
+
 /* サイドバーのセクション間隔を詰める */
 .mb-\[var\(--sidebar-expanded-section-margin-bottom\)\] {
   margin-top: -20px;
