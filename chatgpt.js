@@ -270,56 +270,38 @@
   };
 
   const getTextArea = () => {
-    // ラベル名に依存せず、入力欄と contenteditable="true" の要素を文書順に集める。
-    const inputElements = Array.from(
-      document.querySelectorAll('input,textarea,*[contenteditable="true"]')
-    ).filter((ele) => {
-      // ボタンやチェックボックスなどを候補から除外する。
-      const isEditable =
-        ele.localName === 'textarea' ||
-        ele.hasAttribute('contenteditable') ||
-        (ele.localName === 'input' &&
-          ![
-            'button',
-            'checkbox',
-            'color',
-            'file',
-            'hidden',
-            'image',
-            'radio',
-            'reset',
-            'submit',
-            'week',
-          ].includes(ele.getAttribute('type')));
+    // 会話内の文書編集欄を除き、画面内のチャット入力欄だけを対象にする。
+    for (const ele of document.querySelectorAll(composerSelector)) {
+      if (
+        !ele.isContentEditable &&
+        !ele.matches('textarea:enabled:read-write')
+      ) {
+        continue;
+      }
+      if (
+        !ele.checkVisibility({
+          visibilityProperty: true,
+          opacityProperty: true,
+        })
+      ) {
+        continue;
+      }
 
-      // レイアウト上の非表示要素や無効な要素、chromium-vim 入力欄を除外する。
-      // offsetParent は通常、display: none の要素では null になる（固定配置などでも null になり得る）。
-      return (
-        isEditable &&
-        ele.offsetParent &&
-        !ele.disabled &&
-        ele.getAttribute('type') !== 'hidden' &&
-        getComputedStyle(ele).visibility !== 'hidden' &&
-        ele.getAttribute('display') !== 'none' &&
-        ele.id !== 'cVim-command-bar-input'
-      );
-    });
-
-    // 画面と少しでも重なる最初の候補を優先する。座標は表示領域の左上が基準。
-    // 画面内に候補がなければ文書順の先頭、候補自体がなければ null を返す。
-    return (
-      inputElements.find((ele) => {
-        const rect = ele.getBoundingClientRect();
-        return (
-          rect.top + rect.height >= 0 &&
-          rect.left + rect.width >= 0 &&
-          rect.right - rect.width <= globalThis.innerWidth &&
-          rect.top < globalThis.innerHeight
-        );
-      }) ??
-      inputElements[0] ??
-      null
-    );
+      // 入力欄の位置とサイズを取得する。座標は表示領域の左上が基準。
+      const rect = ele.getBoundingClientRect();
+      // 幅と高さがあり、画面内に一部でも表示されている入力欄を返す。
+      if (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.left < globalThis.innerWidth &&
+        rect.top < globalThis.innerHeight
+      ) {
+        return ele;
+      }
+    }
+    return null;
   };
 
   const changeToInsertMode = (e) => {
